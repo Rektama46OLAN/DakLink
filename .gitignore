@@ -1,0 +1,26 @@
+# Ortam değişkenleri
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+build/
+dist/
+
+# Paketlenmiş binaryler
+ffmpeg/
+*.exe
+
+# İşletim sistemi
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
