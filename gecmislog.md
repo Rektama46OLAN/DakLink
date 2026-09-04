@@ -36,3 +36,14 @@ Yarım kalan işler buraya değil `gecmis.md`'ye yazılır.
 - Dokunulan dosyalar: requirements.txt, daklink/__init__.py, daklink/__main__.py,
   daklink/core/{__init__,paths,settings,ffmpeg,resolver,formats,downloader}.py,
   daklink/ui/{__init__,app}.py
+
+## [2026-09-04] resolver.resolve() — TAMAMLANDI
+- Ne yapıldı: yt-dlp Python API ile link çözme yazıldı; canlı YouTube linkinde
+  doğrulandı (başlık, kanal, süre, thumbnail, 24 format). Playlist linki tek videoya
+  indirgeniyor, hatalar ResolveError'a sarılıyor.
+- Yol boyunca çıkan iki sorun çözüldü: (1) Avast Web Shield'in HTTPS'i kesmesi yüzünden
+  CERTIFICATE_VERIFY_FAILED alınıyordu — `core/net.py` + truststore ile OS sertifika
+  deposuna geçildi; (2) yt-dlp `quiet` verilmesine rağmen stderr'e ERROR basıyordu —
+  `core/_ydl.py` içinde SilentLogger ve hata metni sadeleştirme eklendi.
+- Dokunulan dosyalar: daklink/core/{resolver,net,_ydl}.py, daklink/ui/app.py,
+  requirements.txt, const.md

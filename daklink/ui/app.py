@@ -12,7 +12,7 @@ import sys
 import customtkinter as ctk
 
 from daklink import __version__
-from daklink.core import ffmpeg, settings
+from daklink.core import ffmpeg, net, settings
 
 WINDOW_TITLE = "DakLink"
 WINDOW_SIZE = "560x420"
@@ -97,6 +97,7 @@ class App(ctk.CTk):
 
 
 def main() -> None:
+    net.setup()
     ctk.set_appearance_mode("system")
     ctk.set_default_color_theme("blue")
     App().mainloop()

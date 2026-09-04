@@ -36,6 +36,13 @@ değiştirmeden önce Arda'ya sorulur.
 - **Site desteği yt-dlp'nin desteklediği tüm siteler kadardır.** Ayrıca bir
   site listesi tutulmaz.
 
+- **Sertifika doğrulaması işletim sisteminin sertifika deposu üzerinden yapılır**
+  (`truststore`), Python'un paket içi listesiyle değil.
+  Gerekçe: antivirüs (Avast/Kaspersky vb.) ve kurumsal proxy'ler HTTPS trafiğini
+  kendi kök sertifikalarıyla keser; o kök işletim sisteminin deposundadır ama
+  Python'un listesinde değildir. Aksi hâlde kullanıcı hiçbir video indiremez —
+  geliştirme makinesinde bizzat bu duvara çarpıldı (Avast Web Shield).
+
 ### Geliştirme ve dağıtım
 
 - **Geliştirme kaynaktan yapılır: `python -m daklink`.** Gerçek paketleme
