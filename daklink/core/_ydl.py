@@ -29,6 +29,38 @@ _NOISE = (
 
 _MAX_LEN = 160
 
+# Bir sonraki denemede geçebilecek hatalar. Siteler zaman zaman sayfayı
+# eksik gönderiyor (TikTok'ta ~3 denemede 1 oluyor: sayfa, içindeki veri
+# bloğu olmadan geliyor) ya da ağ takılıyor. Buna karşılık "video
+# bulunamadı", "giriş gerekiyor", "desteklenmeyen site" kalıcıdır; onları
+# tekrar denemek kullanıcıyı boşuna bekletir.
+_RETRYABLE = (
+    "unable to extract",
+    "unable to download webpage",
+    "unable to download api page",
+    "temporarily unavailable",
+    "timed out",
+    "timeout",
+    "connection",
+    "http error 5",  # 5xx: sunucu tarafı
+    # TLS el sıkışması araya giren antivirüs/proxy yüzünden tek seferlik
+    # bozulabiliyor; ikinci denemede geçiyor.
+    "ssl",
+    "record layer failure",
+)
+
+
+# Geçici hatalarda kaç kez denenecek ve aralar ne kadar olacak. Hatalı
+# denemeler hızlı dönüyor (~1 sn), o yüzden bu maliyet kullanıcıya yansımıyor.
+ATTEMPTS = 3
+RETRY_DELAY = 0.8
+
+
+def is_retryable(message: str) -> bool:
+    """Hata mesajı yeniden denemeye değer mi?"""
+    lowered = message.lower()
+    return any(pattern in lowered for pattern in _RETRYABLE)
+
 
 def clean_error(message: str) -> str:
     """yt-dlp hata metnini kullanıcıya gösterilebilir hâle getirir."""

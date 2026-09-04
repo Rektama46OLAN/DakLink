@@ -126,3 +126,20 @@ Yarım kalan işler buraya değil `gecmis.md`'ye yazılır.
   aac 44100 Hz). YouTube'da regresyon yok (53->8 ve 24->2 aynı). Dört codec bildirim
   senaryosu sentetik veriyle ayrıca test edildi.
 - Dokunulan dosyalar: daklink/core/formats.py, const.md
+
+## [2026-09-04] TikTok'ta aralıklı çözme hatası — TAMAMLANDI
+- Ne yapıldı: Arda bazı TikTok videolarının "Unable to extract universal data for
+  rehydration" hatası verdiğini bildirdi. Ölçüldü: hata kalıcı değil, aralıklı —
+  ilk ölçümde 8 denemede 3 hata, ikinci ölçümde 8/8 hata (sıkı limitleme). Hatalı
+  denemeler hızlı (~1 sn), başarılılar yavaş (~2 sn) dönüyor.
+- Çözüm: geçici görünen hatalarda 3 kez deneme (artan aralıkla), kalıcı hatalarda ilk
+  seferde vazgeçme. Sınıflandırma `_ydl.is_retryable()`'da. Sonuç: 0/8 -> 8/8.
+- İndirme de sayfayı yeniden çektiği için aynı koruma oraya da kondu; ama yalnızca
+  henüz hiç veri inmemişken, yarım indirme çöpe gitmesin diye.
+- Yol boyunca çıkan iki sorun daha: (1) indirme bir kez SSL "record layer failure" ile
+  düştü — o da geçiciymiş, retryable listesine eklendi; (2) TikTok'un filigranlı
+  `download` formatı çözünürlük bildirmediği için kısa listede "? · mp4" görünüyordu,
+  artık kısa listeden eleniyor ve "Daha fazla"da notuyla duruyor.
+- Doğrulama: TikTok arayüzden indirildi (hevc 720x1280 + mp3, mkv), klasörde artık
+  dosyası kalmadı. X ve YouTube'da regresyon yok.
+- Dokunulan dosyalar: daklink/core/{_ydl,resolver,downloader,formats}.py, const.md

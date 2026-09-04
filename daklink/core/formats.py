@@ -245,6 +245,13 @@ def short_options(info: VideoInfo) -> list[FormatOption]:
     if not videos:
         return []
 
+    # Çözünürlük bildirmeyen satırlar kısa listeye girmez: liste "çözünürlük
+    # başına tek satır" olduğu için bunlar "? · mp4" gibi görünüyor ve seçim
+    # yapılamıyor. TikTok'un filigranlı `download` formatı böyle geliyor.
+    # Elde başka bir şey yoksa yine de gösterilirler.
+    with_height = [fmt for fmt in videos if fmt.get("height")]
+    videos = with_height or videos
+
     # Çözünürlük başına tek aday: önce codec tercihi, sonra yüksek bit hızı.
     # 1080p30 ile 1080p60 ayrı satırlardır.
     best: dict[tuple[Any, bool], dict[str, Any]] = {}
@@ -285,10 +292,14 @@ def all_options(info: VideoInfo) -> list[FormatOption]:
         else:
             detail = _join("sadece ses", _codec(fmt.get("acodec")).split(".")[0])
 
+        # yt-dlp'nin notu ("watermarked" gibi) kullanıcının bilmesi gereken
+        # bir şey olabiliyor; tam listede gösteriyoruz.
+        note = str(fmt.get("format_note") or "")
+
         options.append(
             FormatOption(
                 selector=format_id if has_audio else f"{format_id}+bestaudio",
-                label=_join(format_id, detail, str(fmt.get("ext") or ""), _size_text(size)),
+                label=_join(format_id, detail, str(fmt.get("ext") or ""), _size_text(size), note),
                 height=fmt.get("height"),
                 ext=fmt.get("ext"),
                 filesize=size,

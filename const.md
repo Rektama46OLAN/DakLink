@@ -93,6 +93,25 @@ değiştirmeden önce Arda'ya sorulur.
 - **İndirme klasörü video kartının altındaki "Değiştir" düğmesiyle seçilir.**
   Ayrı bir ayarlar ekranı yoktur; seçim `settings.json`'a yazılır.
 
+### Hata toleransı
+
+- **Geçici görünen hatalarda 3 kez denenir, kalıcı hatalarda ilk seferde
+  vazgeçilir.** Geçici sayılanlar: sayfanın eksik gelmesi ("unable to
+  extract"), zaman aşımı, bağlantı hatası, 5xx ve TLS hataları. Kalıcı
+  sayılanlar: video yok, giriş gerekiyor, desteklenmeyen site.
+  Gerekçe: TikTok sayfayı zaman zaman içindeki veri bloğu olmadan gönderiyor
+  — ölçüldü, tek denemede 8/8 başarısız olurken 3 denemeyle 8/8 başarılı.
+  Kalıcı hataları tekrar denemek ise kullanıcıyı boşuna bekletir.
+
+- **İndirme yalnızca hiç veri inmemişken yeniden denenir.** Yarım kalmış bir
+  indirmeyi baştan almak kullanıcının indirdiğini çöpe atardı.
+
+- **Kısa listede çözünürlük bildirmeyen formatlar gösterilmez** (elde başka
+  format yoksa gösterilir). Gerekçe: liste "çözünürlük başına tek satır"
+  olduğu için bunlar "? · mp4" diye görünüyor ve seçilemiyor. TikTok'un
+  filigranlı `download` formatı böyle geliyor; "Daha fazla" listesinde
+  notuyla birlikte duruyor.
+
 ### Geliştirme ve dağıtım
 
 - **Geliştirme kaynaktan yapılır: `python -m daklink`.** Gerçek paketleme

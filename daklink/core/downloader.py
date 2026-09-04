@@ -20,7 +20,7 @@ import yt_dlp
 from yt_dlp.utils import sanitize_filename
 
 from daklink.core import ffmpeg, net
-from daklink.core._ydl import SilentLogger, clean_error
+from daklink.core._ydl import ATTEMPTS, RETRY_DELAY, SilentLogger, clean_error, is_retryable
 from daklink.core.formats import FormatOption
 
 DEFAULT_EXT = "mp4"
@@ -83,11 +83,15 @@ class _Reporter:
         self._expected_total = expected_total
         self._completed = 0
         self._last_sent = 0.0
+        # Tek bayt bile indiyse baştan denemek anlamsız; yeniden deneme
+        # kararı buna bakıyor.
+        self.started = False
 
     def progress(self, data: dict[str, Any]) -> None:
         status = data.get("status")
 
         if status == "downloading":
+            self.started = True
             self._on_downloading(data)
         elif status == "finished":
             # Bu akış bitti; boyutunu sabit paya ekle.
@@ -237,18 +241,43 @@ def _run(
             events.put(Failed(f"Bu dosya zaten var: {target.name}"))
             return
 
-        reporter = _Reporter(events, option.filesize)
-        with yt_dlp.YoutubeDL(_build_opts(option, target, reporter)) as ydl:
-            info = ydl.extract_info(url, download=True)
-
-        if not info:
-            events.put(Failed("İndirme tamamlanamadı."))
-            return
-
-        events.put(Finished(_resulting_path(info, target)))
+        events.put(_attempt_download(url, option, target, events))
 
     except Exception as exc:  # worker'da yakalanmayan hata UI'ı sessizce öldürür
         events.put(Failed(clean_error(str(exc))))
+
+
+def _attempt_download(
+    url: str,
+    option: FormatOption,
+    target: Path,
+    events: "queue.Queue[Event]",
+) -> Finished | Failed:
+    """İndirmeyi dener; geçici hatalarda baştan alır.
+
+    İndirme de sayfayı yeniden çekiyor, dolayısıyla link çözmede görülen
+    geçici hatalar (sitenin sayfayı eksik göndermesi vb.) burada da çıkıyor.
+    Yeniden deneme yalnızca henüz hiç veri inmemişse yapılır; yarım kalmış
+    bir indirmeyi baştan almak kullanıcının indirdiğini çöpe atardı.
+    """
+    for attempt in range(1, ATTEMPTS + 1):
+        reporter = _Reporter(events, option.filesize)
+        try:
+            with yt_dlp.YoutubeDL(_build_opts(option, target, reporter)) as ydl:
+                info = ydl.extract_info(url, download=True)
+        except Exception as exc:
+            message = clean_error(str(exc))
+            if attempt < ATTEMPTS and not reporter.started and is_retryable(message):
+                time.sleep(RETRY_DELAY * attempt)
+                continue
+            return Failed(message)
+
+        if not info:
+            return Failed("İndirme tamamlanamadı.")
+
+        return Finished(_resulting_path(info, target))
+
+    return Failed("İndirme tamamlanamadı.")  # buraya düşülmez
 
 
 def start(

@@ -6,6 +6,7 @@ Bu modül indirme yapmaz; yalnızca `download=False` ile bilgi toplar.
 
 from __future__ import annotations
 
+import time
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -13,7 +14,7 @@ import yt_dlp
 from yt_dlp.utils import DownloadError, ExtractorError, UnsupportedError
 
 from daklink.core import net
-from daklink.core._ydl import SilentLogger, clean_error
+from daklink.core._ydl import ATTEMPTS, RETRY_DELAY, SilentLogger, clean_error, is_retryable
 
 
 @dataclass(frozen=True)
@@ -72,6 +73,9 @@ def _unwrap(info: dict[str, Any]) -> dict[str, Any]:
 def resolve(url: str) -> VideoInfo:
     """Linki çözüp video bilgisini döndürür.
 
+    Geçici görünen hatalarda (sayfanın eksik gelmesi, ağ takılması) birkaç kez
+    yeniden denenir; kalıcı hatalarda ilk seferde vazgeçilir.
+
     Ağ işi olduğu için UI thread'inden çağrılmaz.
 
     Raises:
@@ -83,6 +87,19 @@ def resolve(url: str) -> VideoInfo:
 
     net.setup()
 
+    for attempt in range(1, ATTEMPTS + 1):
+        try:
+            return _extract(url)
+        except ResolveError as error:
+            if attempt == ATTEMPTS or not is_retryable(str(error)):
+                raise
+            time.sleep(RETRY_DELAY * attempt)
+
+    raise ResolveError("Link çözülemedi.")  # buraya düşülmez
+
+
+def _extract(url: str) -> VideoInfo:
+    """Tek bir çözme denemesi."""
     try:
         with yt_dlp.YoutubeDL(_RESOLVE_OPTS) as ydl:
             info = ydl.extract_info(url, download=False)
