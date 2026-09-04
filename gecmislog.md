@@ -58,3 +58,13 @@ Yarım kalan işler buraya değil `gecmis.md`'ye yazılır.
   dosya, aynı çözünürlükte 30/60fps). İki hata bulunup düzeltildi: 1 MB altı dosyalar
   "0 MB" görünüyordu, ve aynı çözünürlükte 30fps 60fps'in üstünde sıralanıyordu.
 - Dokunulan dosyalar: daklink/core/formats.py, const.md
+
+## [2026-09-04] downloader.py — TAMAMLANDI (birleştirme yolu hariç, bkz. gecmis.md)
+- Ne yapıldı: İndirme worker thread'de çalışıyor, yt-dlp hook'ları Progress/Merging/
+  Finished/Failed olaylarına çevrilip kuyruğa yazılıyor. Canlı test: gerçek dosya indi
+  (309 KB, yol doğru), FFmpeg-yok koruması devreye girdi, geçersiz link Failed döndü.
+- İki incelik çözüldü: (1) video ve ses ayrı indiği için progress hook iki kez 0'dan
+  100'e çıkıyor — biten akışların boyutu biriktirilip tek bir ilerleme gösteriliyor;
+  (2) hook saniyede onlarca kez tetiklendiği için olaylar 0.1 sn'de bir gönderiliyor,
+  ama akış bitince kısıtlama atlanıp çubuğun gerçek bitiş değerine ulaşması sağlanıyor.
+- Dokunulan dosyalar: daklink/core/downloader.py
