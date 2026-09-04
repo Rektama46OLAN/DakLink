@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import customtkinter as ctk
 
+from daklink.ui import icon
+
 MUTED_COLOR = "gray60"
 WARNING_COLOR = "#d97757"
 
@@ -24,6 +26,8 @@ class _NameDialog(ctk.CTkToplevel):
         self.geometry("460x230")
         self.resizable(False, False)
         self.transient(parent)
+
+        icon.apply(self)
 
         ctk.CTkLabel(
             self,

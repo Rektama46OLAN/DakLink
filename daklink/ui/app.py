@@ -15,10 +15,12 @@ from pathlib import Path
 import customtkinter as ctk
 
 from daklink import __version__
-from daklink.core import downloader, ffmpeg, formats, net, resolver, settings, tasks, thumbnail
+from daklink.core import (
+    downloader, ffmpeg, formats, net, resolver, settings, tasks, thumbnail
+)
 from daklink.core.formats import FormatOption
 from daklink.core.resolver import VideoInfo
-from daklink.ui import dialogs
+from daklink.ui import dialogs, icon
 from daklink.ui.video_card import VideoCard
 
 WINDOW_TITLE = "DakLink"
@@ -77,6 +79,7 @@ class App(ctk.CTk):
         self._thumb_events: "queue.Queue[tasks.Result]" = queue.Queue()
         self._download_events: "queue.Queue[downloader.Event]" = queue.Queue()
 
+        icon.apply(self)
         self._build()
         self.after(POLL_MS, self._poll)
 

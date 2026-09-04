@@ -159,3 +159,21 @@ Yarım kalan işler buraya değil `gecmis.md`'ye yazılır.
   hatalar. `logged-in` kalıbının kaçtığı da bu sırada yakalandı.
 - Dokunulan dosyalar: tests/*, pytest.ini, requirements-dev.txt,
   daklink/core/_ydl.py, const.md, README.md
+
+## [2026-09-04] Paketleme — TAMAMLANDI
+- Ne yapıldı: Arda'nın verdiği ikon .ico'ya çevrildi (siyah çerçeve kırpıldı, köşeler
+  şeffaflaştırıldı, 16'dan 256'ya yedi boyut), pencereye ve kutulara bağlandı.
+  DakLink.spec tarifi ve `python build.py` yazıldı, --windowed exe üretildi.
+- Uçtan uca doğrulandı: paketlenmiş exe klavye ve fareyle sürülüp gerçek bir indirme
+  yapıldı — Me at the zoo.mp4, 744.412 bayt, ffprobe ile h264 + aac doğrulandı. Yani
+  paketin içindeki FFmpeg birleştirmeyi de yaptı.
+- Üç sorun çıktı ve çözüldü: (1) build çıktısı proje içine yazılınca OneDrive 290 MB'ı
+  senkronize edip dosyaları kilitledi, ikinci build PermissionError ile düştü — build.py
+  artık %LOCALAPPDATA% altına yazıyor; (2) konsolsuz derlemede --diagnose çıktısı hiçbir
+  yere düşmüyordu, artık %APPDATA%'ya utf-8-sig ile yazılıp açılıyor (BOM'suz UTF-8'i
+  Not Defteri tanımayıp Türkçe karakterleri bozuyordu); (3) app.py ile dialogs.py
+  arasında dairesel import doğdu, ikon ayrı bir ui/icon.py modülüne alındı.
+- Yapılmayan: FFmpeg shared derlemesi. gyan.dev yalnızca .7z veriyor, makinede 7-Zip yok
+  ve paket "full" sürüm; beklenen ~86 MB kazanç belirsizleşti. reports/paketleme.md'de.
+- Dokunulan dosyalar: assets/, DakLink.spec, build.py, daklink/ui/{icon,app,dialogs}.py,
+  daklink/__main__.py, const.md, README.md, reports/paketleme.md

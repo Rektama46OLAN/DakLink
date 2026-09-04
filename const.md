@@ -143,6 +143,19 @@ değiştirmeden önce Arda'ya sorulur.
   paketlenebildiği doğrulanır; çıktı atılır, geliştirme kaynaktan sürer.
   Gerekçe: paketleme sürprizini projenin sonunda değil başında görmek.
 
+- **Build çıktısı proje klasörüne yazılmaz, `%LOCALAPPDATA%` altına yazılır**
+  (`python build.py`). Gerekçe: proje OneDrive altında duruyor; 290 MB'lık
+  çıktı senkronize edilmeye başlayınca OneDrive dosyaları kilitliyor ve bir
+  sonraki build `PermissionError: [WinError 5]` ile düşüyor. Ayrıca her build
+  OneDrive kotasından 290 MB yiyordu.
+
+- **Paketleme tarifi `DakLink.spec` dosyasındadır**, komut satırı bayrakları
+  dağıtılmaz. Gerekçe: komut satırından verilen göreli `--add-data` yolu
+  `--specpath`'e göre çözülüp build'i düşürmüştü; spec içindeki yollar spec
+  dosyasının klasörüne göre çözülüyor.
+
+- **UPX sıkıştırması kullanılmaz.** Antivirüs yanlış pozitiflerini artırıyor.
+
 ### Kapsam
 
 - **Tek video indirilir.** Playlist ve kanal indirme kapsam dışıdır.

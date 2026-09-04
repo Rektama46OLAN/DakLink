@@ -46,12 +46,31 @@ python -m pytest
 Testler ağa çıkmaz; gerçek sitelerden bir kez alınmış format tabloları
 `tests/data/` altında duruyor. Tamamı bir saniyenin altında koşar.
 
+## Paketleme
+
+```
+python build.py
+```
+
+Tarif `DakLink.spec` dosyasında; çıktı `%LOCALAPPDATA%\DakLink\build\dist\DakLink`
+altına yazılır (proje OneDrive altında olduğu için build çıktısı depoya ve
+senkronizasyona sokulmuyor). Ayrıntılar `reports/paketleme.md`.
+
+Paketlenmiş uygulamada bir şey çalışmazsa:
+
+```
+DakLink.exe --diagnose
+```
+
+Ortam bilgisini `%APPDATA%\DakLink\daklink-tani.txt` dosyasına yazıp açar.
+
 ## Durum
 
 Uygulama çalışıyor: link yapıştırılır, video kartı çıkar, format seçilir, iner.
 YouTube, X (Twitter) ve TikTok üzerinde doğrulandı. Video ve ses ayrı geldiğinde
 FFmpeg ile birleştirilir.
 
-Kalanlar: dağıtılabilir `.exe` paketleme ve arayüz cilası.
+Dağıtılabilir `.exe` paketi üretiliyor ve uçtan uca doğrulandı.
+Kalan: arayüz cilası.
 
 Fikir ve kapsam için `notes.md`, alınan kararlar için `const.md`.
