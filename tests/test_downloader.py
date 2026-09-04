@@ -8,6 +8,7 @@ yer almıyor.
 from __future__ import annotations
 
 import queue
+from pathlib import Path
 
 import pytest
 
@@ -110,3 +111,31 @@ def test_birlestirme_gerekiyorsa_ffmpeg_yoksa_anlasilir_hata(tmp_path, monkeypat
 )
 def test_ilerleme_orani(indirilen, toplam, beklenen):
     assert downloader.Progress(indirilen, toplam, None, None).ratio == beklenen
+
+
+# --- yarım kalmış indirme ---------------------------------------------------
+
+
+def test_yarim_indirme_yokken_false(tmp_path):
+    assert downloader.has_partial(tmp_path / "Video.mp4") is False
+
+
+def test_yarim_indirme_varsa_true(tmp_path):
+    """yt-dlp yarım akışı `<ad>.f<format>.<uzanti>.part` olarak bırakıyor."""
+    (tmp_path / "Video.f137.mp4.part").write_bytes(b"yarim")
+    assert downloader.has_partial(tmp_path / "Video.mp4") is True
+
+
+def test_baska_videonun_yarim_dosyasi_sayilmaz(tmp_path):
+    (tmp_path / "Baska video.f137.mp4.part").write_bytes(b"yarim")
+    assert downloader.has_partial(tmp_path / "Video.mp4") is False
+
+
+def test_olmayan_klasor_cokmez():
+    assert downloader.has_partial(Path("Z:/olmayan/klasor/Video.mp4")) is False
+
+
+def test_ozel_karakterli_ad_glob_olarak_yorumlanmaz(tmp_path):
+    """Ad `[` içeriyorsa glob deseni sanılıp eşleşme kaçıyordu."""
+    (tmp_path / "Video [4K].f137.mp4.part").write_bytes(b"yarim")
+    assert downloader.has_partial(tmp_path / "Video [4K].mp4") is True

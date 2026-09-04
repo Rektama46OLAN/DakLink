@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import time
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, Callable
 
 import yt_dlp
 from yt_dlp.utils import DownloadError, ExtractorError, UnsupportedError
@@ -70,11 +70,17 @@ def _unwrap(info: dict[str, Any]) -> dict[str, Any]:
     return info
 
 
-def resolve(url: str) -> VideoInfo:
+def resolve(
+    url: str, on_retry: Callable[[int, int], None] | None = None
+) -> VideoInfo:
     """Linki çözüp video bilgisini döndürür.
 
     Geçici görünen hatalarda (sayfanın eksik gelmesi, ağ takılması) birkaç kez
     yeniden denenir; kalıcı hatalarda ilk seferde vazgeçilir.
+
+    `on_retry(deneme, toplam)` verilirse her yeniden denemeden önce çağrılır.
+    Çağıran böylece kullanıcıyı bekletirken sessiz kalmaz. Worker thread'den
+    çağrıldığı için bu fonksiyon Tk'ye dokunmamalı; olayı kuyruğa yazmalı.
 
     Ağ işi olduğu için UI thread'inden çağrılmaz.
 
@@ -93,6 +99,8 @@ def resolve(url: str) -> VideoInfo:
         except ResolveError as error:
             if attempt == ATTEMPTS or not is_retryable(str(error)):
                 raise
+            if on_retry is not None:
+                on_retry(attempt + 1, ATTEMPTS)
             time.sleep(RETRY_DELAY * attempt)
 
     raise ResolveError("Link çözülemedi.")  # buraya düşülmez

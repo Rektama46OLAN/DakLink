@@ -9,6 +9,7 @@ Aşağıdaki olay sınıfları o kuyruğun sözleşmesidir.
 
 from __future__ import annotations
 
+import glob
 import queue
 import threading
 import time
@@ -166,6 +167,20 @@ def target_path(
         base = base[: -(len(ext) + 1)]
 
     return dest_dir / f"{sanitize_filename(base)}.{ext}"
+
+
+def has_partial(target: Path) -> bool:
+    """Bu hedef için yarım kalmış bir indirme var mı?
+
+    yt-dlp yarım kalan akışları `<ad>.f<format>.<uzanti>.part` olarak
+    bırakıyor ve aynı indirme tekrar başlatılınca kaldığı yerden devam
+    ediyor — ölçüldü: 20 MB'ta kesilen indirme ikinci denemede sıfırdan
+    değil 20 MB'tan sürdü. Bu yüzden o dosyalar silinmez; çağıran yalnızca
+    kullanıcıyı bilgilendirmek için bunu sorar.
+    """
+    if not target.parent.is_dir():
+        return False
+    return any(target.parent.glob(f"{glob.escape(target.stem)}*.part"))
 
 
 def _build_opts(

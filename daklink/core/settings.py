@@ -20,6 +20,8 @@ class Settings:
     """Kalıcı kullanıcı ayarları."""
 
     download_dir: Path
+    # "720x560+100+80" biçiminde Tk geometrisi. Hiç açılmamışsa None.
+    window_geometry: str | None = None
 
     @classmethod
     def defaults(cls) -> "Settings":
@@ -38,16 +40,24 @@ def load() -> Settings:
     except (OSError, ValueError):
         return Settings.defaults()
 
+    if not isinstance(raw, dict):
+        return Settings.defaults()
+
     defaults = Settings.defaults()
     download_dir = raw.get("download_dir")
+    geometry = raw.get("window_geometry")
     return Settings(
         download_dir=Path(download_dir) if download_dir else defaults.download_dir,
+        window_geometry=geometry if isinstance(geometry, str) else None,
     )
 
 
 def save(settings: Settings) -> None:
     """Ayarları diske yazar."""
-    data = {key: str(value) for key, value in asdict(settings).items()}
+    data = {
+        key: (None if value is None else str(value))
+        for key, value in asdict(settings).items()
+    }
     settings_path().write_text(
         json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8"
     )

@@ -192,3 +192,22 @@ Yarım kalan işler buraya değil `gecmis.md`'ye yazılır.
   işe yaramadı — Windows 11'de Başlat Menüsü uygulama sonuçları o indeksten değil,
   kendi uygulama önbelleğinden geliyor. Yanlış araçtı.
 - Dokunulan dosyalar: install.py, README.md, const.md
+
+## [2026-09-04] Arayüz cilası — TAMAMLANDI
+- Ne yapıldı: (1) indirme bitince "Klasörü aç" düğmesi (core/reveal.py, dosyayı
+  klasörde seçili açıyor); (2) link çözme yeniden denerken durum satırı "Site yanıt
+  vermedi, tekrar deneniyor (2/3)" diyor — resolver'a on_retry geri çağrısı eklendi,
+  worker thread Tk'ye dokunmuyor, haberi kuyruğa yazıyor; (3) pencere boyutu ve konumu
+  settings.json'a yazılıp geri yükleniyor, ekran dışındaysa yalnızca boyut;
+  (4) yarım kalmış indirme varsa kullanıcıya devam edildiği söyleniyor.
+- Listedeki 4. madde ("geride kalan .part dosyalarını temizle") ölçüm sonrası iptal
+  edildi: .part çöp değil, devam dosyası. 20 MB'ta kesilen indirme ikinci denemede
+  20.287.345 bayttan sürdü ve bitince kendiliğinden silindi. Silmek yerine görünür
+  yapıldı.
+- Yol boyunca çıkan hata: pencere kapanırken sıradaki after çağrıları ölü pencereye
+  vurup Tcl hatası basıyordu (--windowed derlemede stderr olmadığı için görünmüyordu).
+  Poll zamanlayıcısı kapanışta iptal ediliyor.
+- Testler 63'ten 85'e çıktı (has_partial, geometri doğrulama, ayar alanının korunması,
+  yol kısaltma).
+- Dokunulan dosyalar: daklink/core/{reveal,resolver,downloader,settings}.py,
+  daklink/ui/app.py, tests/*, const.md

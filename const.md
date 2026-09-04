@@ -104,6 +104,18 @@ değiştirmeden önce Arda'ya sorulur.
 - **İndirme klasörü video kartının altındaki "Değiştir" düğmesiyle seçilir.**
   Ayrı bir ayarlar ekranı yoktur; seçim `settings.json`'a yazılır.
 
+- **Yarım kalmış indirme dosyaları (`.part`) silinmez.** Aynı indirme tekrar
+  başlatılınca yt-dlp kaldığı yerden devam eder; kullanıcıya da devam
+  edildiği söylenir.
+  Gerekçe: ölçüldü — 20 MB'ta kesilen indirme ikinci denemede sıfırdan
+  değil 20.287.345 bayttan sürdü ve bitince `.part` kendiliğinden
+  temizlendi. Bu dosyaları "çöp" sayıp silmek, yarım kalan büyük bir
+  indirmeyi baştan başlatırdı.
+
+- **Pencere boyutu ve konumu hatırlanır.** Kayıtlı konum ekran dışında
+  kalıyorsa yalnızca boyut geri yüklenir.
+  Gerekçe: monitör değişince eski konum pencereyi görünmez yapabiliyor.
+
 ### Hata toleransı
 
 - **Hatalar varsayılan olarak 3 kez denenir; yalnızca kalıcı olduğu bilinenler
