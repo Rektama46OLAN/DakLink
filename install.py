@@ -1,7 +1,8 @@
 """Uygulamayı bilgisayara kurar ve Başlat Menüsü'ne ekler.
 
-    python install.py              kurar (gerekirse önce derler)
-    python install.py --uninstall  kaldırır
+    python install.py               derler ve kurar
+    python install.py --skip-build  mevcut paketi kurar, derlemez
+    python install.py --uninstall   kaldırır
 
 Kurulumdan sonra Windows aramasına "daklink" yazıp uygulamaya ulaşılır.
 Arama kutusu Başlat Menüsü kısayollarını indekslediği için tek gereken oraya
@@ -71,14 +72,26 @@ def _create_shortcut(target: Path) -> None:
     )
 
 
-def install() -> int:
+def install(skip_build: bool = False) -> int:
     source = _build_output()
-    if not source.is_dir():
-        print("paket bulunamadı, önce derleniyor...\n")
+
+    # Her kurulumda yeniden derleniyor. Önceden "paket yoksa derle" idi ve
+    # bu sessizce eski sürümü kuruyordu: kod değiştirilip install.py
+    # çalıştırıldığında değişiklikler gelmiyordu.
+    if skip_build and source.is_dir():
+        print("derleme atlandı, mevcut paket kuruluyor.\n")
+    else:
         import build
 
         if build.main() != 0:
             return 1
+        print()
+
+    # Derleme "başardım" deyip çıktı üretmemiş olabilir; ham bir
+    # FileNotFoundError yerine ne olduğunu söyleyelim.
+    if not source.is_dir():
+        print(f"paket bulunamadı: {source}", file=sys.stderr)
+        return 1
 
     target_dir = install_dir()
     exe = target_dir / f"{APP_NAME}.exe"
@@ -141,9 +154,10 @@ def main() -> int:
         print("bu betik yalnızca Windows için.", file=sys.stderr)
         return 1
 
-    if "--uninstall" in sys.argv[1:]:
+    args = sys.argv[1:]
+    if "--uninstall" in args:
         return uninstall()
-    return install()
+    return install(skip_build="--skip-build" in args)
 
 
 if __name__ == "__main__":

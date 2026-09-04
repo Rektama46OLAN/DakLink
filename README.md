@@ -67,8 +67,9 @@ Ortam bilgisini `%APPDATA%\DakLink\daklink-tani.txt` dosyasına yazıp açar.
 ## Kurulum (Başlat Menüsü'ne ekleme)
 
 ```
-python install.py              kurar (gerekirse önce derler)
-python install.py --uninstall  kaldırır
+python install.py               derler ve kurar
+python install.py --skip-build  mevcut paketi kurar, derlemez
+python install.py --uninstall   kaldırır
 ```
 
 Uygulamayı `%LOCALAPPDATA%\Programs\DakLink` altına kopyalar ve Başlat

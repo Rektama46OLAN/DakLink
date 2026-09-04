@@ -211,3 +211,17 @@ Yarım kalan işler buraya değil `gecmis.md`'ye yazılır.
   yol kısaltma).
 - Dokunulan dosyalar: daklink/core/{reveal,resolver,downloader,settings}.py,
   daklink/ui/app.py, tests/*, const.md
+
+## [2026-09-04] install.py eski paketi kuruyordu — TAMAMLANDI
+- Ne yapıldı: Cila kurulu sürümde görünmeyince fark edildi — kurulan exe'nin zaman
+  damgası ilk build'e aitti. Sebep: install.py "paket yoksa derle" davranışındaydı,
+  paket durduğu için eski sürümü kopyalıyordu. Kod değiştirip kurunca değişiklik
+  gelmiyordu, üstelik sessizce.
+- Çözüm: kurulum artık her seferinde derliyor; derlemeyi atlamak isteyen
+  `--skip-build` verir (paket yoksa o da derler).
+- Test yazarken ikinci bir açık çıktı: derleme çıktı üretmezse install() ham
+  FileNotFoundError ile çöküyordu, artık "paket bulunamadı" deyip 1 dönüyor.
+- Doğrulama: yeniden kuruldu, exe zaman damgası güncel, uygulama kapanışta
+  window_geometry yazdı — yani cila kurulu sürümde.
+- Testler 85'ten 90'a çıktı (tests/test_install.py).
+- Dokunulan dosyalar: install.py, tests/test_install.py, README.md
