@@ -48,18 +48,54 @@ class FormatOption:
 
 
 def _codec(value: Any) -> str:
-    """None ve "none" aynı şeydir: o akış yok."""
+    """Codec adı; yoksa veya bilinmiyorsa boş metin. Yalnızca etiket için."""
     if not value or value == "none":
         return ""
     return str(value)
 
 
+def _is_absent(value: Any) -> bool:
+    """yt-dlp'de akışın yokluğu yalnızca `"none"` ile bildirilir.
+
+    Alanın eksik olması (`None`) "yok" değil "bilinmiyor" demektir. X/Twitter
+    gibi siteler hazır mp4'leri codec bilgisi olmadan veriyor; ikisini aynı
+    saymak o videoları indirilemez gösteriyordu.
+    """
+    return value == "none"
+
+
 def _has_video(fmt: dict[str, Any]) -> bool:
-    return bool(_codec(fmt.get("vcodec")))
+    vcodec = fmt.get("vcodec")
+    if _is_absent(vcodec):
+        return False
+    if vcodec:
+        return True
+    # Codec bilinmiyor: bir çözünürlük bildiriyorsa video vardır.
+    return bool(fmt.get("height") or fmt.get("width"))
+
+
+def _is_named(value: Any) -> bool:
+    """Gerçek bir codec adı mı (yokluk bildirimi veya boşluk değil)."""
+    return bool(value) and value != "none"
 
 
 def _has_audio(fmt: dict[str, Any]) -> bool:
-    return bool(_codec(fmt.get("acodec")))
+    acodec = fmt.get("acodec")
+    if _is_absent(acodec):
+        return False
+    if acodec:
+        return True
+
+    # Ses codec'i bilinmiyor. Site video codec'ini adıyla bildiriyorsa codec
+    # bilgisi veriyor demektir; sesi bildirmemesi sesin olmadığına işaret
+    # eder, ayrı ses akışıyla birleştiririz.
+    if _is_named(fmt.get("vcodec")):
+        return False
+
+    # Hiçbir codec bildirilmemiş (X/Twitter'ın hazır mp4'leri böyle): dosya
+    # olduğu gibi indirilir. Aksi hâlde sesi olan bir dosyaya ikinci bir ses
+    # bindirmeye çalışırdık.
+    return True
 
 
 def _filesize(fmt: dict[str, Any]) -> int | None:

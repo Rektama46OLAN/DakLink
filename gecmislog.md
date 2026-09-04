@@ -112,3 +112,17 @@ Yarım kalan işler buraya değil `gecmis.md`'ye yazılır.
 - Ekran görüntüsünde kayıt yeri yolunun kırpıldığı görüldü, ortadan kısaltma eklendi.
 - Dokunulan dosyalar: daklink/ui/{app,video_card,dialogs}.py,
   daklink/core/{downloader,tasks,thumbnail}.py, const.md
+
+## [2026-09-04] X (Twitter) videoları indirilemiyordu — TAMAMLANDI
+- Ne yapıldı: Arda test ederken X linklerinde kartın dolduğunu ama "indirilebilir format
+  bulunamadı" dendiğini bildirdi. Sebep: X hazır mp4'lerini `vcodec: None, acodec: None`
+  ile veriyor; formats.py `None` ile `"none"`u aynı sayıp bu formatları eliyordu. yt-dlp'de
+  `"none"` kesin yokluk, eksik alan ise "bilinmiyor" demek.
+- Çözüm: video için "codec bilinmiyor + çözünürlük var" = video sayılıyor. Ses için daha
+  dar bir kural: site video codec'ini adıyla bildiriyorsa eksik ses codec'i "ses yok"
+  kabul edilip birleştirmeye gidiliyor; hiçbir codec bildirilmemişse dosya sesli sayılıp
+  olduğu gibi iniyor. Böylece sesli bir dosyaya ikinci ses bindirme riski de kapandı.
+- Doğrulama: X videosu arayüzden indirildi, ffprobe ile kontrol edildi (h264 720x736 +
+  aac 44100 Hz). YouTube'da regresyon yok (53->8 ve 24->2 aynı). Dört codec bildirim
+  senaryosu sentetik veriyle ayrıca test edildi.
+- Dokunulan dosyalar: daklink/core/formats.py, const.md

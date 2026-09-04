@@ -64,6 +64,18 @@ değiştirmeden önce Arda'ya sorulur.
 - **"Daha fazla" listesinde video-only satırlara `+bestaudio` eklenir.**
   Gerekçe: kullanıcı farkında olmadan sessiz dosya indirmesin.
 
+- **Format tablosunda `"none"` ile eksik alan aynı şey değildir.** yt-dlp'de
+  `vcodec`/`acodec` alanının `"none"` olması akışın kesin yokluğunu, alanın
+  hiç gelmemesi ise codec'in bilinmediğini anlatır.
+  - Video: codec bilinmiyorsa ve format bir çözünürlük bildiriyorsa video vardır.
+  - Ses: codec bilinmiyorsa, site video codec'ini adıyla bildiriyorsa ses yok
+    sayılır (ayrı ses akışıyla birleştirilir); hiçbir codec bildirilmemişse
+    dosyanın sesli olduğu kabul edilir ve olduğu gibi indirilir.
+
+  Gerekçe: X/Twitter hazır mp4'lerini codec bilgisi olmadan veriyor. İkisini
+  aynı saymak o videoları "indirilebilir format yok" diye gösteriyordu; hepsini
+  sesli saymak ise sesli bir dosyaya ikinci ses bindirme riski taşıyordu.
+
 ### Arayüz
 
 - **Var olan bir dosyanın üzerine asla yazılmaz.** Hedef klasörde aynı isimde
