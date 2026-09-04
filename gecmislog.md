@@ -77,3 +77,19 @@ Yarım kalan işler buraya değil `gecmis.md`'ye yazılır.
   ulaşıyor, Finished'ın bildirdiği yol doğru, klasörde tek dosya kalıyor (ara
   dosyalar temizleniyor). ffprobe ile içerik doğrulandı: h264 320x240 + aac 44100 Hz.
 - Dokunulan dosyalar: ffmpeg/ (git dışı), const.md, README.md
+
+## [2026-09-04] Erken duman testi paketlemesi — TAMAMLANDI
+- Ne yapıldı: PyInstaller 6.22.2 ile bir kerelik build alındı, paketlenmiş exe
+  çalıştırılıp doğrulandı: sys._MEIPASS doğru çözülüyor, FFmpeg paketin içinden
+  çalışıyor (sürüm döndü), yt-dlp'nin 1752 extractor'ı bütün geliyor, CustomTkinter
+  tema/font varlıkları paketlenmiş, pencere açılıp ayakta kalıyor. Çıktı silindi
+  (338 MB), geliştirme kaynaktan sürüyor.
+- Beş bulgu `reports/duman-testi-paketleme.md`'ye yazıldı. Önemlileri: --add-data'nın
+  göreli yolu --specpath'e göre çözülüyor (mutlak yol şart), ve onefile kullanılmamalı
+  çünkü 196 MB'lık FFmpeg her açılışta geçici klasöre açılırdı.
+- Yol boyunca eklenenler: ffmpeg.version() (yolun doğru olması ikilinin çalıştığını
+  göstermiyor, ancak çağırarak anlaşılıyor; Windows'ta CREATE_NO_WINDOW ile konsol
+  penceresi açılmıyor), core/diagnostics.py (Tk'siz durum listesi) ve
+  `python -m daklink --diagnose` (konsolsuz paketlenmiş uygulamayı test etmenin yolu).
+- Dokunulan dosyalar: daklink/core/{ffmpeg,diagnostics}.py, daklink/__main__.py,
+  daklink/ui/app.py, reports/duman-testi-paketleme.md

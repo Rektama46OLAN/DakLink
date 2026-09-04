@@ -7,39 +7,16 @@ olduğu görülebilsin.
 
 from __future__ import annotations
 
-import sys
-
 import customtkinter as ctk
 
 from daklink import __version__
-from daklink.core import ffmpeg, net, settings
+from daklink.core import diagnostics, net
 
 WINDOW_TITLE = "DakLink"
-WINDOW_SIZE = "560x420"
+WINDOW_SIZE = "660x460"
 
-
-def _package_version(name: str) -> str:
-    try:
-        from importlib.metadata import version
-
-        return version(name)
-    except Exception:
-        return "?"
-
-
-def _status_rows() -> list[tuple[str, str, bool]]:
-    """(etiket, değer, sorun_var_mı) üçlüleri."""
-    ffmpeg_bin = ffmpeg.ffmpeg_path()
-    current = settings.load()
-
-    return [
-        ("Python", f"{sys.version_info.major}.{sys.version_info.minor}.{sys.version_info.micro}", False),
-        ("CustomTkinter", _package_version("customtkinter"), False),
-        ("yt-dlp", _package_version("yt-dlp"), False),
-        ("FFmpeg", str(ffmpeg_bin) if ffmpeg_bin else "bulunamadı — henüz paketlenmedi", ffmpeg_bin is None),
-        ("İndirme klasörü", str(current.download_dir), False),
-        ("Ayarlar", str(settings.settings_path()), False),
-    ]
+PROBLEM_COLOR = "#d97757"
+MUTED_COLOR = "gray60"
 
 
 class App(ctk.CTk):
@@ -48,44 +25,45 @@ class App(ctk.CTk):
 
         self.title(WINDOW_TITLE)
         self.geometry(WINDOW_SIZE)
-        self.minsize(480, 360)
+        self.minsize(560, 400)
 
         self._build()
 
     def _build(self) -> None:
         header = ctk.CTkLabel(
-            self,
-            text="DakLink",
-            font=ctk.CTkFont(size=28, weight="bold"),
+            self, text="DakLink", font=ctk.CTkFont(size=28, weight="bold")
         )
-        header.pack(pady=(28, 2))
+        header.pack(pady=(26, 2))
 
         subtitle = ctk.CTkLabel(
             self,
             text=f"v{__version__} — iskelet",
             font=ctk.CTkFont(size=13),
-            text_color="gray60",
+            text_color=MUTED_COLOR,
         )
-        subtitle.pack(pady=(0, 20))
+        subtitle.pack(pady=(0, 18))
 
-        card = ctk.CTkFrame(self)
-        card.pack(fill="both", expand=True, padx=24, pady=(0, 16))
+        card = ctk.CTkScrollableFrame(self)
+        card.pack(fill="both", expand=True, padx=24, pady=(0, 14))
         card.grid_columnconfigure(1, weight=1)
 
-        for row, (label, value, problem) in enumerate(_status_rows()):
+        for index, row in enumerate(diagnostics.status_rows()):
             ctk.CTkLabel(
-                card, text=label, anchor="w", font=ctk.CTkFont(size=12, weight="bold")
-            ).grid(row=row, column=0, sticky="w", padx=(16, 12), pady=8)
+                card,
+                text=row.label,
+                anchor="w",
+                font=ctk.CTkFont(size=12, weight="bold"),
+            ).grid(row=index, column=0, sticky="nw", padx=(10, 12), pady=6)
 
             ctk.CTkLabel(
                 card,
-                text=value,
+                text=row.value,
                 anchor="w",
-                font=ctk.CTkFont(size=12),
-                text_color="#d97757" if problem else "gray60",
-                wraplength=320,
                 justify="left",
-            ).grid(row=row, column=1, sticky="w", padx=(0, 16), pady=8)
+                font=ctk.CTkFont(size=12),
+                text_color=PROBLEM_COLOR if row.problem else MUTED_COLOR,
+                wraplength=400,
+            ).grid(row=index, column=1, sticky="w", padx=(0, 10), pady=6)
 
         footer = ctk.CTkLabel(
             self,
@@ -93,7 +71,7 @@ class App(ctk.CTk):
             font=ctk.CTkFont(size=11),
             text_color="gray50",
         )
-        footer.pack(pady=(0, 16))
+        footer.pack(pady=(0, 14))
 
 
 def main() -> None:

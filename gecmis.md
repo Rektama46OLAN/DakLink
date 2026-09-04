@@ -18,12 +18,4 @@ Bir madde tamamlandığında buradan silinir ve özeti `gecmislog.md`'ye taşın
 
 ## Açık işler
 
-## [2026-09-04] Erken duman testi paketlemesi yapılmadı
-- Durum: `const.md` "pencere açılıp ffmpeg bir kez çağrıldığı anda bir kerelik duman
-  testi paketlemesi yapılır" diyor. FFmpeg artık yerinde ve çağrılıyor, yani koşul
-  oluştu ama test henüz yapılmadı.
-- Sonraki adım: PyInstaller ile tek seferlik bir build alıp CustomTkinter tema
-  dosyalarının, yt-dlp extractor'larının ve `ffmpeg/` klasörünün paketlenebildiğini
-  doğrulamak. Çıktı atılır, geliştirme kaynaktan sürer.
-- Bağlam: const.md (Geliştirme ve dağıtım), daklink/core/paths.py (`resource_path`
-  paketlenmiş hâlde `sys._MEIPASS`'e düşüyor, denenmedi)
+<!-- yok -->
