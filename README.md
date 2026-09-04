@@ -64,6 +64,21 @@ DakLink.exe --diagnose
 
 Ortam bilgisini `%APPDATA%\DakLink\daklink-tani.txt` dosyasına yazıp açar.
 
+## Kurulum (Başlat Menüsü'ne ekleme)
+
+```
+python install.py              kurar (gerekirse önce derler)
+python install.py --uninstall  kaldırır
+```
+
+Uygulamayı `%LOCALAPPDATA%\Programs\DakLink` altına kopyalar ve Başlat
+Menüsü'ne kısayol koyar; sonrasında Windows aramasına "daklink" yazarak
+açılır. Build çıktısına kısayol verilmez, orası her derlemede silinip
+yeniden yazılıyor.
+
+Kaldırma ayarları silmez (`%APPDATA%\DakLink`), indirme klasörü tercihin
+yeniden kurulumda durur.
+
 ## Durum
 
 Uygulama çalışıyor: link yapıştırılır, video kartı çıkar, format seçilir, iner.

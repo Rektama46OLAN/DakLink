@@ -177,3 +177,18 @@ Yarım kalan işler buraya değil `gecmis.md`'ye yazılır.
   ve paket "full" sürüm; beklenen ~86 MB kazanç belirsizleşti. reports/paketleme.md'de.
 - Dokunulan dosyalar: assets/, DakLink.spec, build.py, daklink/ui/{icon,app,dialogs}.py,
   daklink/__main__.py, const.md, README.md, reports/paketleme.md
+
+## [2026-09-04] Başlat Menüsü'ne kurulum — TAMAMLANDI
+- Ne yapıldı: `install.py` yazıldı. Uygulamayı `%LOCALAPPDATA%/Programs/DakLink` altına
+  kopyalıyor (Windows'ta kullanıcıya özel kurulumların standart yeri, yönetici yetkisi
+  istemiyor) ve Başlat Menüsü'ne .lnk koyuyor. Kısayol build çıktısına bakmıyor; orası
+  her derlemede silindiği için kısayol kırılırdı.
+- .lnk PowerShell'in WScript.Shell COM nesnesiyle yazılıyor, pywin32 bağımlılığı
+  eklenmedi. Paket yoksa install.py önce build.py'yi çağırıyor.
+- Doğrulama: Arda Başlat Menüsü'nden uygulamaya ulaştığını bildirdi. --uninstall de
+  denendi: kurulum klasörü ve kısayol silindi (diğer 47 kısayola dokunulmadı), ayarlar
+  korundu; geri kurulum sonrası kısayol hedefi doğru ve uygulama açılıyor.
+- Not: Windows arama indeksini (Search.CollatorDSO) sorgulayarak doğrulamaya çalışmak
+  işe yaramadı — Windows 11'de Başlat Menüsü uygulama sonuçları o indeksten değil,
+  kendi uygulama önbelleğinden geliyor. Yanlış araçtı.
+- Dokunulan dosyalar: install.py, README.md, const.md

@@ -156,6 +156,15 @@ değiştirmeden önce Arda'ya sorulur.
 
 - **UPX sıkıştırması kullanılmaz.** Antivirüs yanlış pozitiflerini artırıyor.
 
+- **Uygulama `%LOCALAPPDATA%\Programs\DakLink` altına kurulur**
+  (`python install.py`), Başlat Menüsü kısayolu oraya bakar.
+  Gerekçe: Windows'ta kullanıcıya özel kurulumların standart yeri, yönetici
+  yetkisi istemiyor. Kısayol build çıktısına bakamaz çünkü orası her
+  derlemede siliniyor — kısayol kırılırdı.
+
+- **Kaldırma ayarları silmez.** `%APPDATA%\DakLink` yerinde bırakılır ki
+  indirme klasörü tercihi yeniden kurulumda kaybolmasın.
+
 ### Kapsam
 
 - **Tek video indirilir.** Playlist ve kanal indirme kapsam dışıdır.
