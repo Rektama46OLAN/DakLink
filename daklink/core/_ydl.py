@@ -29,24 +29,41 @@ _NOISE = (
 
 _MAX_LEN = 160
 
-# Bir sonraki denemede geçebilecek hatalar. Siteler zaman zaman sayfayı
-# eksik gönderiyor (TikTok'ta ~3 denemede 1 oluyor: sayfa, içindeki veri
-# bloğu olmadan geliyor) ya da ağ takılıyor. Buna karşılık "video
-# bulunamadı", "giriş gerekiyor", "desteklenmeyen site" kalıcıdır; onları
-# tekrar denemek kullanıcıyı boşuna bekletir.
-_RETRYABLE = (
-    "unable to extract",
-    "unable to download webpage",
-    "unable to download api page",
-    "temporarily unavailable",
-    "timed out",
-    "timeout",
-    "connection",
-    "http error 5",  # 5xx: sunucu tarafı
-    # TLS el sıkışması araya giren antivirüs/proxy yüzünden tek seferlik
-    # bozulabiliyor; ikinci denemede geçiyor.
-    "ssl",
-    "record layer failure",
+# Yeniden denemeye DEĞMEYEN hatalar. Liste bilerek bu yönde: geçici hataları
+# tek tek saymak denendi ve iki kez eksik kaldı (TikTok aynı geçici durum için
+# hem "Unable to extract universal data for rehydration" hem "Unexpected
+# response from webpage request" diyebiliyor). Eksik kalmanın bedeli de
+# asimetrik: geçici bir hatayı kaçırırsak kullanıcı olmayan bir hata görüyor,
+# kalıcı bir hatayı boşuna denersek yalnızca birkaç saniye fazla bekliyor.
+# O yüzden varsayılan "yeniden dene", istisna bu liste.
+_PERMANENT = (
+    # link/site
+    "unsupported url",
+    "is not a valid url",
+    "desteklenmiyor",  # UnsupportedError için bizim mesajımız
+    # içerik yok veya erişilemez
+    "video is unavailable",
+    "no longer available",
+    "has been removed",
+    "was deleted",
+    "private video",
+    "this post is unavailable",
+    # yetki gerekiyor
+    "log in",
+    "login",
+    "logged-in",
+    "logged in",
+    "sign in",
+    "account credentials",
+    "requires authentication",
+    "members-only",
+    "premium",
+    # bölge / yaş kısıtı
+    "not available in your country",
+    "geo restricted",
+    "geo-restricted",
+    "age-restricted",
+    "confirm your age",
 )
 
 
@@ -57,9 +74,12 @@ RETRY_DELAY = 0.8
 
 
 def is_retryable(message: str) -> bool:
-    """Hata mesajı yeniden denemeye değer mi?"""
+    """Hata mesajı yeniden denemeye değer mi?
+
+    Varsayılan evet; yalnızca kalıcı olduğu bilinen hatalar elenir.
+    """
     lowered = message.lower()
-    return any(pattern in lowered for pattern in _RETRYABLE)
+    return not any(pattern in lowered for pattern in _PERMANENT)
 
 
 def clean_error(message: str) -> str:

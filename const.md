@@ -81,6 +81,12 @@ değiştirmeden önce Arda'ya sorulur.
   aynı saymak o videoları "indirilebilir format yok" diye gösteriyordu; hepsini
   sesli saymak ise sesli bir dosyaya ikinci ses bindirme riski taşıyordu.
 
+- **Kısa listede çözünürlük bildirmeyen formatlar gösterilmez** (elde başka
+  format yoksa gösterilir). Gerekçe: liste "çözünürlük başına tek satır"
+  olduğu için bunlar "? · mp4" diye görünüyor ve seçilemiyor. TikTok'un
+  filigranlı `download` formatı böyle geliyor; "Daha fazla" listesinde
+  notuyla birlikte duruyor.
+
 ### Arayüz
 
 - **Var olan bir dosyanın üzerine asla yazılmaz.** Hedef klasörde aynı isimde
@@ -100,22 +106,29 @@ değiştirmeden önce Arda'ya sorulur.
 
 ### Hata toleransı
 
-- **Geçici görünen hatalarda 3 kez denenir, kalıcı hatalarda ilk seferde
-  vazgeçilir.** Geçici sayılanlar: sayfanın eksik gelmesi ("unable to
-  extract"), zaman aşımı, bağlantı hatası, 5xx ve TLS hataları. Kalıcı
-  sayılanlar: video yok, giriş gerekiyor, desteklenmeyen site.
-  Gerekçe: TikTok sayfayı zaman zaman içindeki veri bloğu olmadan gönderiyor
-  — ölçüldü, tek denemede 8/8 başarısız olurken 3 denemeyle 8/8 başarılı.
-  Kalıcı hataları tekrar denemek ise kullanıcıyı boşuna bekletir.
+- **Hatalar varsayılan olarak 3 kez denenir; yalnızca kalıcı olduğu bilinenler
+  ilk seferde bırakılır** (video yok, giriş gerekiyor, desteklenmeyen site,
+  bölge/yaş kısıtı). Liste bilerek bu yönde tutulur.
+  Gerekçe: geçici hataları tek tek saymak denendi ve iki kez eksik kaldı —
+  TikTok aynı geçici durum için hem "Unable to extract universal data for
+  rehydration" hem "Unexpected response from webpage request" diyebiliyor.
+  Bedel de asimetrik: geçici bir hatayı kaçırırsak kullanıcı olmayan bir hata
+  görür, kalıcı bir hatayı boşuna denersek yalnızca birkaç saniye bekler.
+  Yeniden denemenin işe yaradığı ölçüldü: TikTok'ta tek denemeyle 8/8
+  başarısız olan link, 3 denemeyle 8/8 başarılı oldu.
 
 - **İndirme yalnızca hiç veri inmemişken yeniden denenir.** Yarım kalmış bir
   indirmeyi baştan almak kullanıcının indirdiğini çöpe atardı.
 
-- **Kısa listede çözünürlük bildirmeyen formatlar gösterilmez** (elde başka
-  format yoksa gösterilir). Gerekçe: liste "çözünürlük başına tek satır"
-  olduğu için bunlar "? · mp4" diye görünüyor ve seçilemiyor. TikTok'un
-  filigranlı `download` formatı böyle geliyor; "Daha fazla" listesinde
-  notuyla birlikte duruyor.
+### Testler
+
+- **Testler ağa çıkmaz.** Gerçek sitelerden bir kez alınmış format tabloları
+  `tests/data/` altında sabit veri olarak durur.
+  Gerekçe: hata ayıklarken en çok vakit alan şey sitelerin o anki davranışıydı;
+  testlerin buna bağlı olması onları hem yavaş hem güvenilmez yapardı.
+
+- **Tablolar kaydedilirken imzalı/uzun URL alanları çıkarılır.** Depoya süresi
+  dolmuş token girmesin ve dosyalar küçük kalsın diye.
 
 ### Geliştirme ve dağıtım
 

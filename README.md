@@ -36,10 +36,22 @@ indirilemez — YouTube o çözünürlüklerde video ve sesi ayrı verir, birle�
 python -m daklink
 ```
 
+## Testler
+
+```
+pip install -r requirements-dev.txt
+python -m pytest
+```
+
+Testler ağa çıkmaz; gerçek sitelerden bir kez alınmış format tabloları
+`tests/data/` altında duruyor. Tamamı bir saniyenin altında koşar.
+
 ## Durum
 
-Geliştirme sürüyor. Uygulama mantığı (`daklink/core/`) tamam ve canlı test edildi:
-link çözme, format listeleme, indirme ve birleştirme çalışıyor. Arayüz
-(`daklink/ui/`) henüz iskelet — şimdilik yalnızca ortam durumunu gösteriyor.
+Uygulama çalışıyor: link yapıştırılır, video kartı çıkar, format seçilir, iner.
+YouTube, X (Twitter) ve TikTok üzerinde doğrulandı. Video ve ses ayrı geldiğinde
+FFmpeg ile birleştirilir.
+
+Kalanlar: dağıtılabilir `.exe` paketleme ve arayüz cilası.
 
 Fikir ve kapsam için `notes.md`, alınan kararlar için `const.md`.

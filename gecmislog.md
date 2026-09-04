@@ -143,3 +143,19 @@ Yarım kalan işler buraya değil `gecmis.md`'ye yazılır.
 - Doğrulama: TikTok arayüzden indirildi (hevc 720x1280 + mp3, mkv), klasörde artık
   dosyası kalmadı. X ve YouTube'da regresyon yok.
 - Dokunulan dosyalar: daklink/core/{_ydl,resolver,downloader,formats}.py, const.md
+
+## [2026-09-04] Otomatik test seti — TAMAMLANDI
+- Ne yapıldı: pytest ile 63 test yazıldı, tamamı ağa çıkmadan 0.2 sn'de koşuyor.
+  Gerçek format tabloları (YouTube 4K/kısa, X, TikTok) `tests/data/` altına sabit veri
+  olarak alındı; imzalı URL alanları çıkarıldı ki depoya token girmesin.
+- Kapsam: formats (22), downloader/target_path ve dosya çakışması (18), _ydl hata
+  sınıflandırma ve mesaj sadeleştirme (17), settings bozuk/eksik dosya (6).
+  Bugüne kadar yaşanan altı hatanın hepsi teste bağlandı.
+- Test setinin işe yaradığı mutasyonla doğrulandı: X hatası (`None` = yokluk) koda geri
+  konunca yalnızca ilgili test düştü, diğer 62'si geçti.
+- Yol boyunca çıkan hata: fixture alırken TikTok yeni bir mesaj verdi ("Unexpected
+  response from webpage request") ve yeniden deneme listesinde olmadığı için denenmedi.
+  Sınıflandırma tersine çevrildi — artık varsayılan "yeniden dene", istisna kalıcı
+  hatalar. `logged-in` kalıbının kaçtığı da bu sırada yakalandı.
+- Dokunulan dosyalar: tests/*, pytest.ini, requirements-dev.txt,
+  daklink/core/_ydl.py, const.md, README.md
