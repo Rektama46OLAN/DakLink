@@ -20,4 +20,19 @@ Yarım kalan işler buraya değil `gecmis.md`'ye yazılır.
 
 ## Log
 
-<!-- yok -->
+## [2026-09-04] İskelet kararlarının const.md'ye işlenmesi — TAMAMLANDI
+- Ne yapıldı: Mimari (core Tkinter bilmez, worker thread + queue, tek `resource_path()`),
+  teknik (yt-dlp Python API, paketli FFmpeg), dağıtım (kaynaktan geliştirme +
+  erken duman testi, gerçek paketleme sona) ve kapsam (tek video, varsayılan
+  İndirilenler klasörü) kararları verilip `const.md`'ye yazıldı.
+- Dokunulan dosyalar: const.md
+
+## [2026-09-04] Proje iskeleti — TAMAMLANDI
+- Ne yapıldı: `python -m daklink` çalışır hâle geldi; durum ekranı gösteren CTk penceresi
+  açılıyor. `paths.py` (resource_path / user_data_dir / default_download_dir),
+  `settings.py` (JSON yükle-kaydet) ve `ffmpeg.py` (paketli ikili + PATH fallback) gerçek
+  çalışır durumda. `resolver.py`, `formats.py`, `downloader.py` imza + veri sınıfı
+  seviyesinde iskelet (NotImplementedError).
+- Dokunulan dosyalar: requirements.txt, daklink/__init__.py, daklink/__main__.py,
+  daklink/core/{__init__,paths,settings,ffmpeg,resolver,formats,downloader}.py,
+  daklink/ui/{__init__,app}.py
