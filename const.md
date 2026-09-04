@@ -58,8 +58,13 @@ değiştirmeden önce Arda'ya sorulur.
   sunulmadığı için liste kendiliğinden vp9/av01'e düşer.
 
 - **Ses akışı videonun konteyner ailesinden seçilir** (mp4 videoya m4a, webm
-  videoya opus). Gerekçe: FFmpeg yeniden kodlamadan birleştirir. Aileler
-  tutmuyorsa çıktı konteyneri `mkv` olur.
+  videoya opus). Gerekçe: FFmpeg yeniden kodlamadan birleştirir.
+
+- **Aileler tutmuyorsa çıktı konteyneri `mkv` olur, mp4'e zorlanmaz.**
+  Gerekçe: TikTok'un en yüksek çözünürlüğü h265 video + mp3 ses olarak
+  geliyor; bu ikisi mp4'te bir arada durmuyor. mkv her oynatıcıda açılıyor,
+  mp3'ü mp4'e sığdırmak ise bazı oynatıcılarda sesle sorun çıkarabilirdi.
+  Arda 2026-09-04'te bu tercihi onayladı.
 
 - **"Daha fazla" listesinde video-only satırlara `+bestaudio` eklenir.**
   Gerekçe: kullanıcı farkında olmadan sessiz dosya indirmesin.
