@@ -24,6 +24,13 @@ Bir iş yarıda kalırsa `gecmis.md`'ye not bırakılır (durum, sonraki adım, 
 
 Rekt çalışırken notlarını `gecmislog.md`'ye düşer. **Buraya düşen loglar silinmez.** `gecmis.md` temizlendikçe kapanan maddeler burada birikir — "temizlik" bilgi kaybı değildir, kapanan her şeyin kalıcı kaydı burasıdır.
 
+## Git
+
+- **Push yalnızca Arda açıkça "push yap" dediğinde yapılır.** "Commit'le" demesi
+  push isteği değildir; commit atılır ve orada durulur.
+- **Commit mesajları açıklayıcı olur.** Özet satırından sonra boş satır bırakılıp
+  gövde yazılır: ne değişti, neden değişti, yol boyunca hangi sorun çözüldü.
+
 ## Not: CLAUDE.md ↔ AGENT.md senkronizasyonu
 
 Bu iki dosya her zaman aynı içeriğe sahip olmalı.

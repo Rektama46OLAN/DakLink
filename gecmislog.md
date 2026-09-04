@@ -68,3 +68,12 @@ Yarım kalan işler buraya değil `gecmis.md`'ye yazılır.
   (2) hook saniyede onlarca kez tetiklendiği için olaylar 0.1 sn'de bir gönderiliyor,
   ama akış bitince kısıtlama atlanıp çubuğun gerçek bitiş değerine ulaşması sağlanıyor.
 - Dokunulan dosyalar: daklink/core/downloader.py
+
+## [2026-09-04] FFmpeg birleştirme yolu — TAMAMLANDI
+- Ne yapıldı: gyan.dev'den FFmpeg 9.0.1 essentials indirilip `ffmpeg/` altına
+  ffmpeg.exe + ffprobe.exe olarak kondu (ffplay alınmadı, oynatıcı bize gerekmiyor).
+  İki akışlı gerçek indirme çalıştırıldı: 133+140 -> "Me at the zoo.mp4".
+- Doğrulananlar: Merging olayı geliyor, ilerleme hiç geriye zıplamıyor ve 1.0'a
+  ulaşıyor, Finished'ın bildirdiği yol doğru, klasörde tek dosya kalıyor (ara
+  dosyalar temizleniyor). ffprobe ile içerik doğrulandı: h264 320x240 + aac 44100 Hz.
+- Dokunulan dosyalar: ffmpeg/ (git dışı), const.md, README.md

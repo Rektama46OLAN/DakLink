@@ -18,13 +18,12 @@ Bir madde tamamlandığında buradan silinir ve özeti `gecmislog.md`'ye taşın
 
 ## Açık işler
 
-## [2026-09-04] FFmpeg birleştirme yolu test edilmedi
-- Durum: `downloader.py` yazıldı ve tek akışlı indirme, FFmpeg-yok koruması ve hata
-  yolları canlı test edildi. Ama asıl senaryo — video + ses ayrı inip FFmpeg ile
-  birleşmesi — denenemedi çünkü makinede ffmpeg yok (`shutil.which` boş, `ffmpeg/`
-  klasörü de boş).
-- Sonraki adım: `ffmpeg/ffmpeg.exe` konumuna portable bir FFmpeg koyup iki akışlı bir
-  indirme çalıştırmak. Doğrulanacaklar: `Merging` olayı geliyor mu, birleşmiş dosyanın
-  yolu doğru mu (`_resulting_path`), iki akış boyunca ilerleme çubuğu geri zıplıyor mu.
-- Bağlam: daklink/core/downloader.py, daklink/core/ffmpeg.py, const.md ("FFmpeg
-  uygulamayla birlikte paketlenir")
+## [2026-09-04] Erken duman testi paketlemesi yapılmadı
+- Durum: `const.md` "pencere açılıp ffmpeg bir kez çağrıldığı anda bir kerelik duman
+  testi paketlemesi yapılır" diyor. FFmpeg artık yerinde ve çağrılıyor, yani koşul
+  oluştu ama test henüz yapılmadı.
+- Sonraki adım: PyInstaller ile tek seferlik bir build alıp CustomTkinter tema
+  dosyalarının, yt-dlp extractor'larının ve `ffmpeg/` klasörünün paketlenebildiğini
+  doğrulamak. Çıktı atılır, geliştirme kaynaktan sürer.
+- Bağlam: const.md (Geliştirme ve dağıtım), daklink/core/paths.py (`resource_path`
+  paketlenmiş hâlde `sys._MEIPASS`'e düşüyor, denenmedi)

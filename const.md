@@ -31,7 +31,11 @@ değiştirmeden önce Arda'ya sorulur.
   üzerinden yapılır; komut çıktısı parse edilmez.
 
 - **FFmpeg uygulamayla birlikte paketlenir.** Kullanıcının ayrıca kurması
-  gerekmez.
+  gerekmez. Kaynak: gyan.dev'in Windows derlemesi
+  (`ffmpeg-release-essentials.zip`, ffmpeg.org'un yönlendirdiği resmi derleme).
+  Projede `ffmpeg/ffmpeg.exe` ve `ffmpeg/ffprobe.exe` bulunur — yt-dlp ikisini de
+  kullanır. `ffplay.exe` alınmaz, bir oynatıcıdır ve gerekmez.
+  Klasör `.gitignore`'da olduğu için depoda tutulmaz; kurulumu README'de.
 
 - **Site desteği yt-dlp'nin desteklediği tüm siteler kadardır.** Ayrıca bir
   site listesi tutulmaz.
