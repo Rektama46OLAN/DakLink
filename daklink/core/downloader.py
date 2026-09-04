@@ -17,10 +17,13 @@ from pathlib import Path
 from typing import Any
 
 import yt_dlp
+from yt_dlp.utils import sanitize_filename
 
 from daklink.core import ffmpeg, net
 from daklink.core._ydl import SilentLogger, clean_error
 from daklink.core.formats import FormatOption
+
+DEFAULT_EXT = "mp4"
 
 # Progress hook saniyede onlarca kez tetikleniyor. Kuyruğu boş yere
 # şişirmemek için ilerleme olayları bu aralıkla gönderilir; UI zaten daha
@@ -139,8 +142,30 @@ class _Reporter:
         return int(total) if total else None
 
 
+def target_path(
+    title: str, option: FormatOption, dest_dir: Path, name: str | None = None
+) -> Path:
+    """İndirme sonucunda oluşacak dosyanın yolu.
+
+    Çağıran bu yolla çakışma kontrolü yapar (const.md: var olan dosyanın
+    üzerine yazılmaz), sonra aynı yolu `start()`'a verir. Böylece kontrol
+    edilen yol ile yazılan yol aynı olur.
+
+    `name` verilirse başlık yerine o kullanılır — kullanıcı çakışmayı
+    yeniden adlandırarak çözdüğünde bu devreye girer.
+    """
+    ext = option.ext or DEFAULT_EXT
+    base = (name or title).strip() or "video"
+
+    # Kullanıcı uzantıyı da yazdıysa iki kez eklemeyelim.
+    if base.lower().endswith(f".{ext.lower()}"):
+        base = base[: -(len(ext) + 1)]
+
+    return dest_dir / f"{sanitize_filename(base)}.{ext}"
+
+
 def _build_opts(
-    option: FormatOption, dest_dir: Path, reporter: _Reporter
+    option: FormatOption, target: Path, reporter: _Reporter
 ) -> dict[str, Any]:
     opts: dict[str, Any] = {
         "quiet": True,
@@ -148,7 +173,9 @@ def _build_opts(
         "noplaylist": True,
         "logger": SilentLogger(),
         "format": option.selector,
-        "outtmpl": str(dest_dir / "%(title)s.%(ext)s"),
+        # Dosya adı çağıran tarafından belirlendi; yt-dlp yalnızca uzantıyı
+        # koyuyor (birleştirmede ara dosyalar da bu adı taban alıyor).
+        "outtmpl": str(target.parent / f"{target.stem}.%(ext)s"),
         # Windows'ta dosya adında kullanılamayan karakterleri temizler.
         # restrictfilenames kullanmıyoruz; o Türkçe harfleri de siliyor.
         "windowsfilenames": True,
@@ -166,11 +193,11 @@ def _build_opts(
     return opts
 
 
-def _resulting_path(info: dict[str, Any], dest_dir: Path) -> Path:
+def _resulting_path(info: dict[str, Any], target: Path) -> Path:
     """İndirme sonrası dosyanın gerçek yolu.
 
-    Birleştirme yapıldığında dosya adı ve uzantısı değişebildiği için
-    yt-dlp'nin kendi bildirdiği yolu kullanıyoruz.
+    Birleştirmede uzantı beklediğimizden farklı çıkabildiği için yt-dlp'nin
+    kendi bildirdiği yolu tercih ediyoruz; bildirmezse hedefe düşüyoruz.
     """
     downloads = info.get("requested_downloads") or []
     for entry in downloads:
@@ -179,19 +206,19 @@ def _resulting_path(info: dict[str, Any], dest_dir: Path) -> Path:
             return Path(path)
 
     path = info.get("filepath") or info.get("_filename")
-    return Path(path) if path else dest_dir
+    return Path(path) if path else target
 
 
 def _run(
     url: str,
     option: FormatOption,
-    dest_dir: Path,
+    target: Path,
     events: "queue.Queue[Event]",
 ) -> None:
     """Worker thread'in gövdesi. Buradan asla exception kaçmaz."""
     try:
         net.setup()
-        dest_dir.mkdir(parents=True, exist_ok=True)
+        target.parent.mkdir(parents=True, exist_ok=True)
 
         if option.needs_merge and not ffmpeg.is_available():
             events.put(
@@ -202,15 +229,23 @@ def _run(
             )
             return
 
+        # const.md: var olan dosyanın üzerine yazılmaz. Çağıran bunu zaten
+        # kontrol etti; buradaki kontrol araya bir şey girerse diye. Aksi
+        # hâlde yt-dlp indirmeyi sessizce atlar ve kullanıcı eski dosyayı
+        # yeni indirdiğini sanır.
+        if target.exists():
+            events.put(Failed(f"Bu dosya zaten var: {target.name}"))
+            return
+
         reporter = _Reporter(events, option.filesize)
-        with yt_dlp.YoutubeDL(_build_opts(option, dest_dir, reporter)) as ydl:
+        with yt_dlp.YoutubeDL(_build_opts(option, target, reporter)) as ydl:
             info = ydl.extract_info(url, download=True)
 
         if not info:
             events.put(Failed("İndirme tamamlanamadı."))
             return
 
-        events.put(Finished(_resulting_path(info, dest_dir)))
+        events.put(Finished(_resulting_path(info, target)))
 
     except Exception as exc:  # worker'da yakalanmayan hata UI'ı sessizce öldürür
         events.put(Failed(clean_error(str(exc))))
@@ -219,10 +254,13 @@ def _run(
 def start(
     url: str,
     option: FormatOption,
-    dest_dir: Path,
+    target: Path,
     events: "queue.Queue[Event]",
 ) -> threading.Thread:
     """İndirmeyi worker thread'de başlatır ve hemen döner.
+
+    `target`, `target_path()` ile hesaplanmış tam dosya yoludur — çağıran
+    çakışma kontrolünü onunla yaptığı için aynı yolu buraya vermelidir.
 
     İlerleme `events` kuyruğuna yukarıdaki olaylar olarak yazılır; çağıran
     (UI) kuyruğu periyodik olarak boşaltır. Akış her hâlükârda `Finished`
@@ -232,7 +270,7 @@ def start(
     """
     thread = threading.Thread(
         target=_run,
-        args=(url, option, dest_dir, events),
+        args=(url, option, target, events),
         name="daklink-download",
         daemon=True,
     )

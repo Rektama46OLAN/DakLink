@@ -64,6 +64,23 @@ değiştirmeden önce Arda'ya sorulur.
 - **"Daha fazla" listesinde video-only satırlara `+bestaudio` eklenir.**
   Gerekçe: kullanıcı farkında olmadan sessiz dosya indirmesin.
 
+### Arayüz
+
+- **Var olan bir dosyanın üzerine asla yazılmaz.** Hedef klasörde aynı isimde
+  dosya varsa kullanıcıya "bu dosya zaten var" denir; ya yeni bir ad verir ya
+  işlemi iptal eder. Üzerine yazma seçeneği sunulmaz.
+  Gerekçe: yt-dlp'nin varsayılan davranışı indirmeyi sessizce atlamak. Kullanıcı
+  360p indirdikten sonra 1080p seçse dosya adı aynı olduğu için eski dosya
+  kalıyor ve yeni kalitede indirdiğini sanıyordu.
+
+- **İptal düğmesi yoktur.** Başlayan indirme biter.
+
+- **"Daha fazla" işaretlenince aynı dropdown ham format tablosuyla dolar.**
+  Ayrı pencere veya panel açılmaz.
+
+- **İndirme klasörü video kartının altındaki "Değiştir" düğmesiyle seçilir.**
+  Ayrı bir ayarlar ekranı yoktur; seçim `settings.json`'a yazılır.
+
 ### Geliştirme ve dağıtım
 
 - **Geliştirme kaynaktan yapılır: `python -m daklink`.** Gerçek paketleme

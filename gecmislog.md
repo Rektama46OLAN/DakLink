@@ -93,3 +93,22 @@ Yarım kalan işler buraya değil `gecmis.md`'ye yazılır.
   `python -m daklink --diagnose` (konsolsuz paketlenmiş uygulamayı test etmenin yolu).
 - Dokunulan dosyalar: daklink/core/{ffmpeg,diagnostics}.py, daklink/__main__.py,
   daklink/ui/app.py, reports/duman-testi-paketleme.md
+
+## [2026-09-04] Arayüz — TAMAMLANDI
+- Ne yapıldı: notes.md'deki akış kuruldu — link çubuğu, video kartı (thumbnail, başlık,
+  kanal, süre), format dropdown'ı, "Daha fazla" onay kutusu, kayıt yeri satırı +
+  "Değiştir", ilerleme çubuğu (yüzde, boyut, hız, kalan süre) ve dosya çakışması kutusu.
+- Alınan kararlar (const.md'ye işlendi): var olan dosyanın üzerine asla yazılmaz —
+  kullanıcı ya yeni ad verir ya vazgeçer; iptal düğmesi yok; "Daha fazla" aynı dropdown'ı
+  doldurur; klasör seçimi kartın altındaki düğmeyle yapılır, ayrı ayarlar ekranı yok.
+- core tarafında: downloader.target_path() eklendi ve start() artık hedef dosya yolunu
+  alıyor (kontrol edilen yol ile yazılan yol aynı olsun diye). tasks.py (genel worker
+  yardımcısı) ve thumbnail.py eklendi; link çözme ve görsel indirme de thread'e taşındı,
+  pencere donmuyor.
+- Test: uygulama programatik olarak sürülüp uçtan uca doğrulandı — link çözüldü, kart
+  doldu (8 format), "Daha fazla" 8 <-> 49 arası geçiş yaptı, thumbnail yüklendi, indirme
+  bitti ve dosya yerinde. Çakışmanın üç senaryosu ayrıca test edildi: vazgeçme, dolu bir
+  ad verip tekrar sorulması, yeni adla inmesi.
+- Ekran görüntüsünde kayıt yeri yolunun kırpıldığı görüldü, ortadan kısaltma eklendi.
+- Dokunulan dosyalar: daklink/ui/{app,video_card,dialogs}.py,
+  daklink/core/{downloader,tasks,thumbnail}.py, const.md
