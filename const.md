@@ -43,6 +43,23 @@ değiştirmeden önce Arda'ya sorulur.
   Python'un listesinde değildir. Aksi hâlde kullanıcı hiçbir video indiremez —
   geliştirme makinesinde bizzat bu duvara çarpıldı (Avast Web Shield).
 
+### Format seçimi
+
+- **Kısa listede çözünürlük başına tek satır gösterilir** (30fps ve 60fps ayrı
+  satırlardır). Ham tablo "Daha fazla" ile açılır.
+
+- **Codec tercihi uyumluluk önceliklidir: avc1 (h264) > vp9 > av01.**
+  Gerekçe: h264 her cihazda ve her video düzenleyicide açılır; av01 daha küçük
+  dosya verir ama eski cihazlarda oynamaz. Yüksek çözünürlüklerde h264 zaten
+  sunulmadığı için liste kendiliğinden vp9/av01'e düşer.
+
+- **Ses akışı videonun konteyner ailesinden seçilir** (mp4 videoya m4a, webm
+  videoya opus). Gerekçe: FFmpeg yeniden kodlamadan birleştirir. Aileler
+  tutmuyorsa çıktı konteyneri `mkv` olur.
+
+- **"Daha fazla" listesinde video-only satırlara `+bestaudio` eklenir.**
+  Gerekçe: kullanıcı farkında olmadan sessiz dosya indirmesin.
+
 ### Geliştirme ve dağıtım
 
 - **Geliştirme kaynaktan yapılır: `python -m daklink`.** Gerçek paketleme

@@ -47,3 +47,14 @@ Yarım kalan işler buraya değil `gecmis.md`'ye yazılır.
   `core/_ydl.py` içinde SilentLogger ve hata metni sadeleştirme eklendi.
 - Dokunulan dosyalar: daklink/core/{resolver,net,_ydl}.py, daklink/ui/app.py,
   requirements.txt, const.md
+
+## [2026-09-04] formats.py — TAMAMLANDI
+- Ne yapıldı: Ham format tablosunu kısa listeye indirgeme yazıldı. Canlı doğrulama:
+  4K/60fps bir videoda 53 ham format -> 8 satır, kısa videoda 24 -> 2 satır.
+  Elenenler: storyboard satırları, HLS kopyaları, -drc ses varyantları, çözünürlük
+  başına fazla codec. Ses eşleştirmesi konteyner ailesine göre yapılıyor, tutmazsa mkv.
+- Sentetik veriyle 8 uç durum test edildi (birleşik formatlı siteler, yalnız HLS,
+  ayrı ses akışı olmayan site, aile uyuşmazlığı, sadece ses, boş tablo, 1 MB altı
+  dosya, aynı çözünürlükte 30/60fps). İki hata bulunup düzeltildi: 1 MB altı dosyalar
+  "0 MB" görünüyordu, ve aynı çözünürlükte 30fps 60fps'in üstünde sıralanıyordu.
+- Dokunulan dosyalar: daklink/core/formats.py, const.md
